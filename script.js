@@ -64,3 +64,63 @@ function dropPiece(c) {
         isGameOver = true; // ล็อกเกม
         return; // **สำคัญ** จบฟังก์ชันทันที ไม่มีการสลับสี
       }
+
+      // 4. สลับตาผู้เล่น (ถ้ายังไม่มีใครชนะ)
+      currentPlayer = currentPlayer === "red" ? "yellow" : "red";
+      updatePlayerIndicator();
+      break;
+    }
+  }
+}
+
+function updatePlayerIndicator() {
+  playerIndicator.className = `player-dot ${currentPlayer}`;
+}
+
+function showWinner(winner) {
+  const winnerName = winner === "red" ? "สีแดง (Red)" : "สีเหลือง (Yellow)";
+  winnerMessage.textContent = `🎉 ยินดีด้วย! ผู้เล่น ${winnerName} เป็นฝ่ายชนะ!`;
+  winnerMessage.classList.remove("hidden");
+  // เปลี่ยนสีกล่องข้อความตามผู้ชนะ
+  winnerMessage.style.backgroundColor = winner === "red" ? "#e74c3c" : "#f1c40f";
+  winnerMessage.style.color = winner === "red" ? "white" : "black";
+}
+
+// ตรวจสอบเงื่อนไขชนะ
+function checkWin(row, col) {
+  return (
+    checkDir(row, col, 1, 0) || // แนวนอน
+    checkDir(row, col, 0, 1) || // แนวตั้ง
+    checkDir(row, col, 1, 1) || // แนวทแยงลงขวา
+    checkDir(row, col, 1, -1)   // แนวทแยงลงซ้าย
+  );
+}
+
+function checkDir(row, col, rowDir, colDir) {
+  let count = 1;
+  const current = board[row][col]; // สีของคนที่เพิ่งวาง
+
+  // เดินหน้า
+  for (let i = 1; i < 4; i++) {
+    const r = row + i * rowDir;
+    const c = col + i * colDir;
+    if (r < 0 || r >= rows || c < 0 || c >= cols || board[r][c] !== current) break;
+    count++;
+  }
+  // ถอยหลัง
+  for (let i = 1; i < 4; i++) {
+    const r = row - i * rowDir;
+    const c = col - i * colDir;
+    if (r < 0 || r >= rows || c < 0 || c >= cols || board[r][c] !== current) break;
+    count++;
+  }
+  return count >= 4;
+}
+
+function resetGame() {
+  createBoard();
+  currentPlayer = "red";
+  isGameOver = false;
+  updatePlayerIndicator();
+  winnerMessage.classList.add("hidden");
+}
